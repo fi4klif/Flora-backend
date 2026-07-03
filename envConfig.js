@@ -5,7 +5,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 function parseCorsOrigin() {
   const defaults =
-    process.env.mode === "production" ? ["http://localhost:3000"] : ["http://localhost3000", "http:localhost:3001"];
+    process.env.NODE_ENV === "production"
+      ? ["https://your-frontend-domain.com"]
+      : ["http://localhost:3000", "http://localhost:3001", "http://127.0.0.1:3000"];
   const fromEnv = (process.env.CORS_ORIGIN ?? "")
     .split(",")
     .map((origin) => origin.trim())
@@ -17,7 +19,25 @@ const config = {
   port: Number(process.env.PORT) || 3001,
   nodeEnv: process.env.NODE_ENV ?? "development",
   corsOrigin: parseCorsOrigin(),
-  dbFilePath: path.join(__dirname, "db/db.json"),
+
+  // Database Configuration
+  database: {
+    url: process.env.DATABASE_URL || "postgresql://user:password@localhost:5432/flora_db",
+    dialect: "postgres",
+    logging: process.env.NODE_ENV === "development" ? console.log : false,
+    pool: {
+      max: 5,
+      min: 0,
+      acquire: 30000,
+      idle: 10000,
+    },
+  },
+
+  // File Upload
+  uploadDirs: {
+    temp: path.join(__dirname, "temp"),
+    public: path.join(__dirname, "public", "photos"),
+  },
 };
 
 export default config;

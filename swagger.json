@@ -1,0 +1,450 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Flora Bouquets API",
+    "description": "REST API for managing flower bouquets",
+    "version": "1.0.0",
+    "contact": {
+      "name": "Support",
+      "url": "https://github.com/yourusername/flora-backend"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3001",
+      "description": "Development server"
+    },
+    {
+      "url": "https://your-backend-url.com",
+      "description": "Production server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Bouquets",
+      "description": "Operations related to flower bouquets"
+    }
+  ],
+  "paths": {
+    "/api/bouquets": {
+      "get": {
+        "tags": ["Bouquets"],
+        "summary": "Get all bouquets",
+        "description": "Retrieve a list of all available bouquets",
+        "operationId": "getAllBouquets",
+        "responses": {
+          "200": {
+            "description": "Successfully retrieved all bouquets",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Bouquet"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Bouquets"],
+        "summary": "Create a new bouquet",
+        "description": "Create a new bouquet with title, description, and price",
+        "operationId": "createBouquet",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BouquetCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Bouquet successfully created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Bouquet"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/bouquets/{id}": {
+      "get": {
+        "tags": ["Bouquets"],
+        "summary": "Get bouquet by ID",
+        "description": "Retrieve a specific bouquet by its ID",
+        "operationId": "getBouquetById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Bouquet ID (UUID)",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Bouquet found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Bouquet"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Bouquet not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Bouquet not found"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["Bouquets"],
+        "summary": "Update a bouquet",
+        "description": "Update one or more fields of a bouquet",
+        "operationId": "updateBouquet",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Bouquet ID (UUID)",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BouquetUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Bouquet updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Bouquet"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or no fields to update",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Bouquet not found"
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Bouquets"],
+        "summary": "Delete a bouquet",
+        "description": "Delete a bouquet by ID",
+        "operationId": "deleteBouquet",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Bouquet ID (UUID)",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Bouquet deleted successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Bouquet deleted successfully"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Bouquet not found"
+          }
+        }
+      }
+    },
+    "/api/bouquets/{id}/favorite": {
+      "patch": {
+        "tags": ["Bouquets"],
+        "summary": "Update favorite status",
+        "description": "Toggle the favorite status of a bouquet",
+        "operationId": "updateFavoriteBouquet",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Bouquet ID (UUID)",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FavoriteUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Favorite status updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Bouquet"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "404": {
+            "description": "Bouquet not found"
+          }
+        }
+      }
+    },
+    "/api/bouquets/{id}/photo": {
+      "patch": {
+        "tags": ["Bouquets"],
+        "summary": "Upload bouquet photo",
+        "description": "Update the photo of a bouquet (multipart/form-data)",
+        "operationId": "updateBouquetPhoto",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Bouquet ID (UUID)",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "photo": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "Image file (JPEG, PNG, GIF, WebP)"
+                  }
+                },
+                "required": ["photo"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Photo updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Bouquet"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "No file provided or invalid file type"
+          },
+          "404": {
+            "description": "Bouquet not found"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Bouquet": {
+        "type": "object",
+        "description": "Flower bouquet object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Unique identifier"
+          },
+          "title": {
+            "type": "string",
+            "description": "Bouquet title"
+          },
+          "description": {
+            "type": "string",
+            "description": "Bouquet description"
+          },
+          "photoURL": {
+            "type": "string",
+            "description": "URL to bouquet photo"
+          },
+          "price": {
+            "type": "number",
+            "format": "decimal",
+            "description": "Price of the bouquet"
+          },
+          "favorite": {
+            "type": "boolean",
+            "description": "Whether the bouquet is marked as favorite"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Creation timestamp"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Last update timestamp"
+          }
+        },
+        "required": ["id", "title", "price", "favorite", "createdAt", "updatedAt"]
+      },
+      "BouquetCreate": {
+        "type": "object",
+        "description": "Object for creating a new bouquet",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Bouquet title (required)"
+          },
+          "description": {
+            "type": "string",
+            "description": "Bouquet description (optional)"
+          },
+          "price": {
+            "type": "number",
+            "format": "decimal",
+            "description": "Price of the bouquet (required, must be positive)"
+          },
+          "favorite": {
+            "type": "boolean",
+            "description": "Mark as favorite (optional, default: false)"
+          }
+        },
+        "required": ["title", "price"]
+      },
+      "BouquetUpdate": {
+        "type": "object",
+        "description": "Object for updating a bouquet (all fields optional)",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Updated title"
+          },
+          "description": {
+            "type": "string",
+            "description": "Updated description"
+          },
+          "price": {
+            "type": "number",
+            "format": "decimal",
+            "description": "Updated price (must be positive)"
+          },
+          "favorite": {
+            "type": "boolean",
+            "description": "Updated favorite status"
+          }
+        }
+      },
+      "FavoriteUpdate": {
+        "type": "object",
+        "description": "Object for updating favorite status",
+        "properties": {
+          "favorite": {
+            "type": "boolean",
+            "description": "Favorite status (required)"
+          }
+        },
+        "required": ["favorite"]
+      }
+    }
+  }
+}

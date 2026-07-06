@@ -19,8 +19,8 @@ const config = {
   port: Number(process.env.PORT) || 3001,
   nodeEnv: process.env.NODE_ENV ?? "development",
   corsOrigin: parseCorsOrigin(),
+  dbFilePath: process.env.DB_FILE_PATH || path.join(__dirname, "db", "db.json"),
 
-  // Database Configuration
   database: {
     url: process.env.DATABASE_URL || "postgresql://user:password@localhost:5432/flora_db",
     dialect: "postgres",
@@ -33,7 +33,6 @@ const config = {
     },
   },
 
-  // File Upload
   uploadDirs: {
     temp: path.join(__dirname, "temp"),
     public: path.join(__dirname, "public", "photos"),

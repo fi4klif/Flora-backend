@@ -1,7 +1,6 @@
 import * as bouquetService from "../service/bouquetService.js";
 import { HTTP_STATUS } from "../constant/httpStatus.js";
 
-// Get all bouquets
 export const getAllBouquets = async (req, res, next) => {
   try {
     const bouquets = await bouquetService.getAllBouquets();
@@ -11,7 +10,15 @@ export const getAllBouquets = async (req, res, next) => {
   }
 };
 
-// Get bouquet by ID
+export const getBestSellers = async (req, res, next) => {
+  try {
+    const bestsellers = await bouquetService.getBestSellers();
+    res.status(HTTP_STATUS.OK).json(bestsellers);
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const getBouquetById = async (req, res, next) => {
   try {
     const { id } = req.params;
@@ -22,7 +29,6 @@ export const getBouquetById = async (req, res, next) => {
   }
 };
 
-// Create bouquet
 export const createBouquet = async (req, res, next) => {
   try {
     const data = req.validateBody;
@@ -33,7 +39,6 @@ export const createBouquet = async (req, res, next) => {
   }
 };
 
-// Update bouquet
 export const updateBouquet = async (req, res, next) => {
   try {
     const { id } = req.params;
@@ -45,7 +50,6 @@ export const updateBouquet = async (req, res, next) => {
   }
 };
 
-// Delete bouquet
 export const deleteBouquet = async (req, res, next) => {
   try {
     const { id } = req.params;
@@ -56,7 +60,6 @@ export const deleteBouquet = async (req, res, next) => {
   }
 };
 
-// Update favorite status
 export const updateFavoriteBouquet = async (req, res, next) => {
   try {
     const { id } = req.params;
@@ -68,7 +71,6 @@ export const updateFavoriteBouquet = async (req, res, next) => {
   }
 };
 
-// Update bouquet photo
 export const updateBouquetPhoto = async (req, res, next) => {
   try {
     const { id } = req.params;

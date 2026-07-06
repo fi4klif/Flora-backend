@@ -1,18 +1,23 @@
 import "dotenv/config";
-import config from "./envConfig.js";
 import app from "./app.js";
-import { connectDB } from "./db/connect.js";
+import config from "./envConfig.js";
+import prisma from "./helper/prisma.js";
 
-// Connect to database and start server
-connectDB()
-  .then(() => {
-    app.listen(config.port, () => {
-      console.log(`✅ Server is running on port http://localhost:${config.port}`);
-      console.log(`📚 Swagger UI available at http://localhost:${config.port}/api-docs`);
-      console.log(`❤️  Environment: ${config.nodeEnv}`);
-    });
-  })
-  .catch((error) => {
-    console.error("❌ Failed to start server:", error.message);
-    process.exit(1);
-  });
+async function shutdown() {
+  await prisma.$disconnect();
+  process.exit(0);
+}
+
+process.on("SIGINT", shutdown);
+process.on("SIGTERM", shutdown);
+
+try {
+  await prisma.$connect();
+} catch (error) {
+  console.warn("Prisma connection skipped or unavailable:", error.message);
+}
+
+app.listen(config.port, () => {
+  console.log(`Server is running on port ${config.port}`);
+  console.log(`Swagger UI: http://localhost:${config.port}/api-docs`);
+});

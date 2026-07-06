@@ -7,7 +7,7 @@ import { fileURLToPath } from "url";
 import path from "path";
 
 import config from "./envConfig.js";
-import { bouquetRouter } from "./routes/api/index.js";
+import { bouquetRouter, feedbackRouter, orderRouter } from "./routes/api/index.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -42,6 +42,10 @@ app.use(express.static("public"));
 
 // Routes
 app.use("/api/bouquets", bouquetRouter);
+app.use("/api/feedback", feedbackRouter);
+app.use("/api/feedbacks", feedbackRouter);
+app.use("/api/order", orderRouter);
+app.use("/api/orders", orderRouter);
 
 // Swagger documentation
 app.use("/api-docs", swaggerUI.serve, swaggerUI.setup(swagger));

@@ -3,3 +3,10 @@ dist/
 .env 
 *.log
 md
+/generated/prisma
+
+/generated/prisma
+
+/generated/prisma
+
+/generated/prisma

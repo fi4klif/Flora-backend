@@ -1,344 +1,171 @@
 {
   "openapi": "3.0.0",
   "info": {
-    "title": "Flora Bouquets API",
-    "description": "REST API for managing flower bouquets",
-    "version": "1.0.0",
-    "contact": {
-      "name": "Support",
-      "url": "https://github.com/yourusername/flora-backend"
-    }
+    "title": "Flora Backend API",
+    "version": "1.1.0",
+    "description": "REST API for bouquets, feedback, orders, and bestsellers"
   },
   "servers": [
     {
       "url": "http://localhost:3001",
-      "description": "Development server"
-    },
-    {
-      "url": "https://your-backend-url.com",
-      "description": "Production server"
+      "description": "Local development server"
     }
   ],
   "tags": [
-    {
-      "name": "Bouquets",
-      "description": "Operations related to flower bouquets"
-    }
+    { "name": "Bouquets", "description": "Bouquet catalog and bestsellers" },
+    { "name": "Feedback", "description": "Customer feedback" },
+    { "name": "Orders", "description": "Customer orders" }
   ],
   "paths": {
     "/api/bouquets": {
       "get": {
         "tags": ["Bouquets"],
         "summary": "Get all bouquets",
-        "description": "Retrieve a list of all available bouquets",
-        "operationId": "getAllBouquets",
-        "responses": {
-          "200": {
-            "description": "Successfully retrieved all bouquets",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/Bouquet"
-                  }
-                }
-              }
-            }
-          }
-        }
+        "responses": { "200": { "description": "OK" } }
       },
       "post": {
         "tags": ["Bouquets"],
-        "summary": "Create a new bouquet",
-        "description": "Create a new bouquet with title, description, and price",
-        "operationId": "createBouquet",
+        "summary": "Create bouquet",
         "requestBody": {
           "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/BouquetCreate"
-              }
-            }
-          }
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/BouquetCreate" } } }
         },
-        "responses": {
-          "201": {
-            "description": "Bouquet successfully created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Bouquet"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid input",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "message": {
-                      "type": "string"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
+        "responses": { "201": { "description": "Created" } }
+      }
+    },
+    "/api/bouquets/bestsellers": {
+      "get": {
+        "tags": ["Bouquets"],
+        "summary": "Get bestsellers",
+        "responses": { "200": { "description": "OK" } }
       }
     },
     "/api/bouquets/{id}": {
       "get": {
         "tags": ["Bouquets"],
-        "summary": "Get bouquet by ID",
-        "description": "Retrieve a specific bouquet by its ID",
-        "operationId": "getBouquetById",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "description": "Bouquet ID (UUID)",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Bouquet found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Bouquet"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Bouquet not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "message": {
-                      "type": "string",
-                      "example": "Bouquet not found"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
+        "summary": "Get bouquet by id",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "OK" }, "404": { "description": "Not found" } }
       },
       "put": {
         "tags": ["Bouquets"],
-        "summary": "Update a bouquet",
-        "description": "Update one or more fields of a bouquet",
-        "operationId": "updateBouquet",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "description": "Bouquet ID (UUID)",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
+        "summary": "Update bouquet",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
         "requestBody": {
           "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/BouquetUpdate"
-              }
-            }
-          }
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/BouquetUpdate" } } }
         },
-        "responses": {
-          "200": {
-            "description": "Bouquet updated successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Bouquet"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid input or no fields to update",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "message": {
-                      "type": "string"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Bouquet not found"
-          }
-        }
+        "responses": { "200": { "description": "Updated" }, "404": { "description": "Not found" } }
       },
       "delete": {
         "tags": ["Bouquets"],
-        "summary": "Delete a bouquet",
-        "description": "Delete a bouquet by ID",
-        "operationId": "deleteBouquet",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "description": "Bouquet ID (UUID)",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Bouquet deleted successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "message": {
-                      "type": "string",
-                      "example": "Bouquet deleted successfully"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Bouquet not found"
-          }
-        }
+        "summary": "Delete bouquet",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Deleted" }, "404": { "description": "Not found" } }
       }
     },
     "/api/bouquets/{id}/favorite": {
       "patch": {
         "tags": ["Bouquets"],
-        "summary": "Update favorite status",
-        "description": "Toggle the favorite status of a bouquet",
-        "operationId": "updateFavoriteBouquet",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "description": "Bouquet ID (UUID)",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
+        "summary": "Toggle favorite flag",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
         "requestBody": {
           "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/FavoriteUpdate"
-              }
-            }
-          }
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/FavoriteUpdate" } } }
         },
-        "responses": {
-          "200": {
-            "description": "Favorite status updated",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Bouquet"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid input"
-          },
-          "404": {
-            "description": "Bouquet not found"
-          }
-        }
+        "responses": { "200": { "description": "Updated" } }
       }
     },
     "/api/bouquets/{id}/photo": {
       "patch": {
         "tags": ["Bouquets"],
         "summary": "Upload bouquet photo",
-        "description": "Update the photo of a bouquet (multipart/form-data)",
-        "operationId": "updateBouquetPhoto",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "description": "Bouquet ID (UUID)",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
         "requestBody": {
           "required": true,
-          "content": {
-            "multipart/form-data": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "photo": {
-                    "type": "string",
-                    "format": "binary",
-                    "description": "Image file (JPEG, PNG, GIF, WebP)"
-                  }
-                },
-                "required": ["photo"]
-              }
-            }
-          }
+          "content": { "multipart/form-data": { "schema": { "$ref": "#/components/schemas/PhotoUpload" } } }
         },
-        "responses": {
-          "200": {
-            "description": "Photo updated successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Bouquet"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "No file provided or invalid file type"
-          },
-          "404": {
-            "description": "Bouquet not found"
-          }
-        }
+        "responses": { "200": { "description": "Updated" } }
+      }
+    },
+    "/api/feedbacks": {
+      "get": {
+        "tags": ["Feedback"],
+        "summary": "Get all feedback",
+        "responses": { "200": { "description": "OK" } }
+      },
+      "post": {
+        "tags": ["Feedback"],
+        "summary": "Create feedback",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/FeedbackCreate" } } }
+        },
+        "responses": { "201": { "description": "Created" } }
+      }
+    },
+    "/api/feedbacks/{id}": {
+      "get": {
+        "tags": ["Feedback"],
+        "summary": "Get feedback by id",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "OK" }, "404": { "description": "Not found" } }
+      },
+      "put": {
+        "tags": ["Feedback"],
+        "summary": "Update feedback",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/FeedbackUpdate" } } }
+        },
+        "responses": { "200": { "description": "Updated" }, "404": { "description": "Not found" } }
+      },
+      "delete": {
+        "tags": ["Feedback"],
+        "summary": "Delete feedback",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Deleted" }, "404": { "description": "Not found" } }
+      }
+    },
+    "/api/orders": {
+      "get": {
+        "tags": ["Orders"],
+        "summary": "Get all orders",
+        "responses": { "200": { "description": "OK" } }
+      },
+      "post": {
+        "tags": ["Orders"],
+        "summary": "Create order",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OrderCreate" } } }
+        },
+        "responses": { "201": { "description": "Created" } }
+      }
+    },
+    "/api/orders/{id}": {
+      "get": {
+        "tags": ["Orders"],
+        "summary": "Get order by id",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "OK" }, "404": { "description": "Not found" } }
+      },
+      "put": {
+        "tags": ["Orders"],
+        "summary": "Update order",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OrderCreate" } } }
+        },
+        "responses": { "200": { "description": "Updated" }, "404": { "description": "Not found" } }
+      },
+      "delete": {
+        "tags": ["Orders"],
+        "summary": "Delete order",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Deleted" }, "404": { "description": "Not found" } }
       }
     }
   },
@@ -346,104 +173,90 @@
     "schemas": {
       "Bouquet": {
         "type": "object",
-        "description": "Flower bouquet object",
         "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "description": "Unique identifier"
-          },
-          "title": {
-            "type": "string",
-            "description": "Bouquet title"
-          },
-          "description": {
-            "type": "string",
-            "description": "Bouquet description"
-          },
-          "photoURL": {
-            "type": "string",
-            "description": "URL to bouquet photo"
-          },
-          "price": {
-            "type": "number",
-            "format": "decimal",
-            "description": "Price of the bouquet"
-          },
-          "favorite": {
-            "type": "boolean",
-            "description": "Whether the bouquet is marked as favorite"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time",
-            "description": "Creation timestamp"
-          },
-          "updatedAt": {
-            "type": "string",
-            "format": "date-time",
-            "description": "Last update timestamp"
-          }
-        },
-        "required": ["id", "title", "price", "favorite", "createdAt", "updatedAt"]
+          "id": { "type": "integer" },
+          "title": { "type": "string" },
+          "description": { "type": "string" },
+          "price": { "type": "number" },
+          "img1x": { "type": "string" },
+          "img2x": { "type": "string" },
+          "favorite": { "type": "boolean" },
+          "createdAt": { "type": "string", "format": "date-time" }
+        }
       },
       "BouquetCreate": {
         "type": "object",
-        "description": "Object for creating a new bouquet",
+        "required": ["title", "price"],
         "properties": {
-          "title": {
-            "type": "string",
-            "description": "Bouquet title (required)"
-          },
-          "description": {
-            "type": "string",
-            "description": "Bouquet description (optional)"
-          },
-          "price": {
-            "type": "number",
-            "format": "decimal",
-            "description": "Price of the bouquet (required, must be positive)"
-          },
-          "favorite": {
-            "type": "boolean",
-            "description": "Mark as favorite (optional, default: false)"
-          }
-        },
-        "required": ["title", "price"]
+          "title": { "type": "string" },
+          "description": { "type": "string" },
+          "price": { "type": "number" },
+          "favorite": { "type": "boolean" },
+          "img1x": { "type": "string" },
+          "img2x": { "type": "string" }
+        }
       },
       "BouquetUpdate": {
         "type": "object",
-        "description": "Object for updating a bouquet (all fields optional)",
         "properties": {
-          "title": {
-            "type": "string",
-            "description": "Updated title"
-          },
-          "description": {
-            "type": "string",
-            "description": "Updated description"
-          },
-          "price": {
-            "type": "number",
-            "format": "decimal",
-            "description": "Updated price (must be positive)"
-          },
-          "favorite": {
-            "type": "boolean",
-            "description": "Updated favorite status"
-          }
+          "title": { "type": "string" },
+          "description": { "type": "string" },
+          "price": { "type": "number" },
+          "favorite": { "type": "boolean" },
+          "img1x": { "type": "string" },
+          "img2x": { "type": "string" }
         }
       },
       "FavoriteUpdate": {
         "type": "object",
-        "description": "Object for updating favorite status",
+        "required": ["favorite"],
+        "properties": { "favorite": { "type": "boolean" } }
+      },
+      "PhotoUpload": {
+        "type": "object",
+        "required": ["photo"],
+        "properties": { "photo": { "type": "string", "format": "binary" } }
+      },
+      "Feedback": {
+        "type": "object",
         "properties": {
-          "favorite": {
-            "type": "boolean",
-            "description": "Favorite status (required)"
-          }
-        },
-        "required": ["favorite"]
+          "id": { "type": "integer" },
+          "rating": { "type": "integer" },
+          "text": { "type": "string" },
+          "author": { "type": "string" },
+          "location": { "type": "string" },
+          "createdAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "FeedbackCreate": {
+        "type": "object",
+        "required": ["rating", "text", "author", "location"],
+        "properties": {
+          "rating": { "type": "integer" },
+          "text": { "type": "string" },
+          "author": { "type": "string" },
+          "location": { "type": "string" }
+        }
+      },
+      "FeedbackUpdate": {
+        "type": "object",
+        "properties": {
+          "rating": { "type": "integer" },
+          "text": { "type": "string" },
+          "author": { "type": "string" },
+          "location": { "type": "string" }
+        }
+      },
+      "OrderCreate": {
+        "type": "object",
+        "required": ["name", "phone", "address"],
+        "properties": {
+          "name": { "type": "string" },
+          "phone": { "type": "string" },
+          "address": { "type": "string" },
+          "comment": { "type": "string" },
+          "productId": { "type": "integer", "nullable": true }
+        }
       }
     }
   }

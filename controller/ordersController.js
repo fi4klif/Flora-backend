@@ -1,12 +1,48 @@
 import { HTTP_STATUS } from "../constant/httpStatus.js";
 import { asyncHandler } from "../helper/asyncHandler.js";
 import * as orderModel from "../model/orderModal.js";
+import { apiMessages } from "../constant/messages.js";
+
+export const getOrders = asyncHandler(async (_req, res) => {
+  const orders = orderModel.findAll();
+  res.status(HTTP_STATUS.OK).json(orders);
+});
+
+export const getOrderById = asyncHandler(async (req, res) => {
+  const order = orderModel.findByPk(req.params.id);
+  if (!order) {
+    return res.status(HTTP_STATUS.NOT_FOUND).json({ message: "Order not found" });
+  }
+
+  res.status(HTTP_STATUS.OK).json(order);
+});
 
 export const createOrder = asyncHandler(async (req, res) => {
-  const order = orderModel.create(req.validatorBody);
+  const order = orderModel.create(req.validateBody);
 
   res.status(HTTP_STATUS.CREATED).json({
-    message: apiMessages.orerCreated,
+    message: apiMessages.orderCreated,
     order,
   });
+});
+
+export const updateOrder = asyncHandler(async (req, res) => {
+  const order = orderModel.update(req.params.id, req.validateBody);
+  if (!order) {
+    return res.status(HTTP_STATUS.NOT_FOUND).json({ message: "Order not found" });
+  }
+
+  res.status(HTTP_STATUS.OK).json({
+    message: apiMessages.orderUpdated,
+    order,
+  });
+});
+
+export const deleteOrder = asyncHandler(async (req, res) => {
+  const deleted = orderModel.destroy(req.params.id);
+  if (!deleted) {
+    return res.status(HTTP_STATUS.NOT_FOUND).json({ message: "Order not found" });
+  }
+
+  res.status(HTTP_STATUS.OK).json({ message: apiMessages.orderDeleted });
 });

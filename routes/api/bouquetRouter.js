@@ -9,6 +9,10 @@ const bouquetRouter = express.Router();
 // GET /api/bouquets - Get all bouquets
 bouquetRouter.get("/", bouquetController.getAllBouquets);
 
+// GET /api/bouquets/bestsellers - Get bestsellers
+bouquetRouter.get("/bestsellers", bouquetController.getBestSellers);
+bouquetRouter.get("/top-sellers", bouquetController.getBestSellers);
+
 // GET /api/bouquets/:id - Get bouquet by ID
 bouquetRouter.get("/:id", bouquetController.getBouquetById);
 

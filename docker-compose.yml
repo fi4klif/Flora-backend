@@ -1,18 +1,18 @@
 services:
   postgres:
-    image: postgres:latest
+    image: postgres:16-alpine
     container_name: umt-backend-postgres
     restart: unless-stopped
     ports:
       - "5433:5432"
     environment:
-      POSTGRES_USER: umt
-      POSTGRES_PASSWORD: umt
-      POSTGRES_DB: umt_backend
+      POSTGRES_USER: finklif
+      POSTGRES_PASSWORD: finklif
+      POSTGRES_DB: flora_db
     volumes:
       - umt_postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U umt -d umt_backend"]
+      test: ["CMD-SHELL", "pg_isready -U finklif -d flora_db"]
       interval: 5s
       timeout: 5s
       retries: 5

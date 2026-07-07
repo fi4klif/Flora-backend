@@ -1,82 +1,93 @@
-import { loadDb, saveDb } from "../helper/JsonDb.js";
-
-function getOrdersFromDb() {
-  const db = loadDb();
-  return Array.isArray(db.orders) ? db.orders : [];
-}
+import prisma from "../helper/prisma.js";
 
 function serializeOrder(item) {
   return {
     ...item,
-    id: item.id === undefined || item.id === null ? null : Number(item.id),
+    id: Number(item.id),
     productId: item.productId === null || item.productId === undefined ? null : Number(item.productId),
   };
 }
 
-export function findAll() {
-  return getOrdersFromDb().map(serializeOrder);
+export async function findAll() {
+  const orders = await prisma.order.findMany({
+    orderBy: { createdAt: "desc" },
+  });
+
+  return orders.map(serializeOrder);
 }
 
-export function findByPk(id) {
-  return getOrdersFromDb().find((item) => String(item.id) === String(id)) || null;
+export async function findByPk(id) {
+  const order = await prisma.order.findUnique({
+    where: { id: Number(id) },
+  });
+
+  return order ? serializeOrder(order) : null;
 }
 
-export function create(orderPayload) {
-  const db = loadDb();
-  const orders = Array.isArray(db.orders) ? db.orders : [];
-  const nextId = orders.reduce((maxId, order) => Math.max(maxId, Number(order.id) || 0), 0) + 1;
-
-  const order = {
-    id: nextId,
-    name: orderPayload.name,
-    phone: orderPayload.phone,
-    address: orderPayload.address,
-    comment: orderPayload.comment ?? "",
-    productId: orderPayload.productId ?? null,
-    createdAt: new Date().toISOString(),
-  };
-
-  orders.push(order);
-  db.orders = orders;
-  saveDb(db);
+export async function create(orderPayload) {
+  const order = await prisma.order.create({
+    data: {
+      name: orderPayload.name,
+      phone: orderPayload.phone,
+      address: orderPayload.address,
+      comment: orderPayload.comment ?? "",
+      productId: orderPayload.productId ?? null,
+    },
+  });
 
   return serializeOrder(order);
 }
 
-export function update(id, payload) {
-  const db = loadDb();
-  const orders = Array.isArray(db.orders) ? db.orders : [];
-  const targetIndex = orders.findIndex((item) => String(item.id) === String(id));
+export async function update(id, payload) {
+  try {
+    const data = {};
 
-  if (targetIndex < 0) {
-    return null;
+    if (payload.name !== undefined) {
+      data.name = payload.name;
+    }
+
+    if (payload.phone !== undefined) {
+      data.phone = payload.phone;
+    }
+
+    if (payload.address !== undefined) {
+      data.address = payload.address;
+    }
+
+    if (payload.comment !== undefined) {
+      data.comment = payload.comment;
+    }
+
+    if (payload.productId !== undefined) {
+      data.productId = payload.productId ?? null;
+    }
+
+    const updated = await prisma.order.update({
+      where: { id: Number(id) },
+      data,
+    });
+
+    return serializeOrder(updated);
+  } catch (error) {
+    if (error?.code === "P2025") {
+      return null;
+    }
+    throw error;
   }
-
-  const updated = {
-    ...orders[targetIndex],
-    ...payload,
-    productId: payload.productId === undefined ? orders[targetIndex].productId : payload.productId,
-  };
-
-  orders[targetIndex] = updated;
-  db.orders = orders;
-  saveDb(db);
-
-  return serializeOrder(updated);
 }
 
-export function destroy(id) {
-  const db = loadDb();
-  const orders = Array.isArray(db.orders) ? db.orders : [];
-  const filtered = orders.filter((item) => String(item.id) !== String(id));
-
-  if (filtered.length === orders.length) {
-    return false;
+export async function destroy(id) {
+  try {
+    await prisma.order.delete({
+      where: { id: Number(id) },
+    });
+    return true;
+  } catch (error) {
+    if (error?.code === "P2025") {
+      return false;
+    }
+    throw error;
   }
-
-  db.orders = filtered;
-  saveDb(db);
-  return true;
 }
 
 export default { findAll, findByPk, create, update, destroy };

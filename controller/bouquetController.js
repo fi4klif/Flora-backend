@@ -1,5 +1,6 @@
 import * as bouquetService from "../service/bouquetService.js";
 import { HTTP_STATUS } from "../constant/httpStatus.js";
+import { apiMessages } from "../constant/messages.js";
 
 export const getAllBouquets = async (req, res, next) => {
   try {
@@ -32,7 +33,7 @@ export const getBouquetById = async (req, res, next) => {
 export const createBouquet = async (req, res, next) => {
   try {
     const data = req.validateBody;
-    const bouquet = await bouquetService.createBouquet(data);
+    const bouquet = await bouquetService.createBouquet(data, req.file);
     res.status(HTTP_STATUS.CREATED).json(bouquet);
   } catch (error) {
     next(error);
@@ -77,13 +78,28 @@ export const updateBouquetPhoto = async (req, res, next) => {
 
     if (!req.file) {
       return res.status(HTTP_STATUS.BAD_REQUEST).json({
-        message: "Photo file is required",
+        message: apiMessages.photoRequired,
       });
     }
 
-    const photoURL = `/photos/${req.file.filename}`;
-    const bouquet = await bouquetService.updateBouquetPhoto(id, photoURL);
-    res.status(HTTP_STATUS.OK).json(bouquet);
+    const bouquet = await bouquetService.uploadBouquetPhoto(id, req.file);
+    res.status(HTTP_STATUS.OK).json({
+      message: apiMessages.photoUploaded,
+      bouquet,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const deleteBouquetPhoto = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const bouquet = await bouquetService.deleteBouquetPhoto(id);
+    res.status(HTTP_STATUS.OK).json({
+      message: apiMessages.photoDeleted,
+      bouquet,
+    });
   } catch (error) {
     next(error);
   }

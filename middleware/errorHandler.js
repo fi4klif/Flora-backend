@@ -1,8 +1,15 @@
 import { HTTP_STATUS } from "../constant/httpStatus.js";
 import { HttpError } from "./error.js";
+import { apiMessages } from "../constant/messages.js";
+import { getCloudinaryErrorMessage, isCloudinaryError } from "../helper/cloudinaryErrors.js";
+import config from "../envConfig.js";
 
 export function errorHandler(err, req, res, next) {
-  console.error("Error:", err.message);
+  if (config.nodeEnv === "development") {
+    console.error("Error:", err.message, err.http_code ? `(http_code: ${err.http_code})` : "");
+  } else {
+    console.error("Error:", err.message);
+  }
 
   // Handle Joi validation errors
   if (err.isJoi) {
@@ -22,13 +29,19 @@ export function errorHandler(err, req, res, next) {
   // Handle multer errors
   if (err.code === "LIMIT_FILE_SIZE") {
     return res.status(HTTP_STATUS.BAD_REQUEST).json({
-      message: "File size exceeds 5MB limit",
+      message: apiMessages.fileTooLarge,
     });
   }
 
   if (err.message.includes("Only image files are allowed")) {
     return res.status(HTTP_STATUS.BAD_REQUEST).json({
-      message: "Only image files are allowed (JPEG, PNG, GIF, WebP)",
+      message: apiMessages.invalidImageType,
+    });
+  }
+
+  if (isCloudinaryError(err)) {
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
+      message: getCloudinaryErrorMessage(err),
     });
   }
 

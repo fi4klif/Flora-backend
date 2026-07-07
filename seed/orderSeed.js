@@ -27,14 +27,14 @@ export async function seedOrder(prisma) {
     return 0;
   }
 
-  const products = await prisma.product.findMany({
+  const bouquets = await prisma.bouquet.findMany({
     orderBy: { id: "asc" },
     select: { id: true },
   });
 
   const data = orders.map(({ productIndex, ...order }) => ({
     ...order,
-    productId: productIndex == null ? null : (products[productIndex]?.id ?? null),
+    productId: productIndex == null ? null : (bouquets[productIndex]?.id ?? null),
   }));
 
   await prisma.order.createMany({ data });

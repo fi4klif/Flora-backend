@@ -4,12 +4,12 @@ import * as orderModel from "../model/orderModal.js";
 import { apiMessages } from "../constant/messages.js";
 
 export const getOrders = asyncHandler(async (_req, res) => {
-  const orders = orderModel.findAll();
+  const orders = await orderModel.findAll();
   res.status(HTTP_STATUS.OK).json(orders);
 });
 
 export const getOrderById = asyncHandler(async (req, res) => {
-  const order = orderModel.findByPk(req.params.id);
+  const order = await orderModel.findByPk(req.params.id);
   if (!order) {
     return res.status(HTTP_STATUS.NOT_FOUND).json({ message: "Order not found" });
   }
@@ -18,7 +18,7 @@ export const getOrderById = asyncHandler(async (req, res) => {
 });
 
 export const createOrder = asyncHandler(async (req, res) => {
-  const order = orderModel.create(req.validateBody);
+  const order = await orderModel.create(req.validateBody);
 
   res.status(HTTP_STATUS.CREATED).json({
     message: apiMessages.orderCreated,
@@ -27,7 +27,7 @@ export const createOrder = asyncHandler(async (req, res) => {
 });
 
 export const updateOrder = asyncHandler(async (req, res) => {
-  const order = orderModel.update(req.params.id, req.validateBody);
+  const order = await orderModel.update(req.params.id, req.validateBody);
   if (!order) {
     return res.status(HTTP_STATUS.NOT_FOUND).json({ message: "Order not found" });
   }
@@ -39,7 +39,7 @@ export const updateOrder = asyncHandler(async (req, res) => {
 });
 
 export const deleteOrder = asyncHandler(async (req, res) => {
-  const deleted = orderModel.destroy(req.params.id);
+  const deleted = await orderModel.destroy(req.params.id);
   if (!deleted) {
     return res.status(HTTP_STATUS.NOT_FOUND).json({ message: "Order not found" });
   }

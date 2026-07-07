@@ -1,82 +1,68 @@
-import multer from "multer";
-import path from "node:path";
-import fs from "node:fs";
-import config from "../envConfig.js";
+const createError = require("http-errors");
+const express = require("express");
+const path = require("path");
+const fs = require("fs").promises;
+const app = express();
+const multer = require("multer");
+const uploadDir = path.join(process.cwd(), "uploads");
+const storeImage = path.join(process.cwd(), "images");
 
-// Ensure directories exist
-const tempDir = config.uploadDirs.temp;
-const publicDir = config.uploadDirs.public;
-
-if (!fs.existsSync(tempDir)) {
-  fs.mkdirSync(tempDir, { recursive: true });
-}
-if (!fs.existsSync(publicDir)) {
-  fs.mkdirSync(publicDir, { recursive: true });
-}
-
-// Storage configuration for temp folder
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, tempDir);
+    cb(null, uploadDir);
   },
   filename: (req, file, cb) => {
-    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
-    const ext = path.extname(file.originalname);
-    const name = path.basename(file.originalname, ext);
-    cb(null, `${name}-${uniqueSuffix}${ext}`);
+    cb(null, file.originalname);
+  },
+  limits: {
+    fileSize: 1048576,
   },
 });
 
-// File filter to accept only images
-const fileFilter = (req, file, cb) => {
-  const allowedMimes = ["image/jpeg", "image/png", "image/gif", "image/webp"];
+const upload = multer({
+  storage: storage,
+});
 
-  if (allowedMimes.includes(file.mimetype)) {
-    cb(null, true);
-  } else {
-    cb(new Error("Only image files are allowed"));
+app.post("/upload", upload.single("picture"), async (req, res, next) => {
+  const { description } = req.body;
+  const { path: temporaryName, originalname } = req.file;
+  const fileName = path.join(storeImage, originalname);
+  try {
+    await fs.rename(temporaryName, fileName);
+  } catch (err) {
+    await fs.unlink(temporaryName);
+    return next(err);
+  }
+  res.json({ description, message: "Файл успешно загружен", status: 200 });
+});
+
+// catch 404 and forward to error handler
+app.use((req, res, next) => {
+  next(createError(404));
+});
+
+app.use((err, req, res, next) => {
+  res.status(err.status || 500);
+  res.json({ message: err.message, status: err.status });
+});
+
+const isAccessible = (path) => {
+  return fs
+    .access(path)
+    .then(() => true)
+    .catch(() => false);
+};
+
+const createFolderIsNotExist = async (folder) => {
+  if (!(await isAccessible(folder))) {
+    await fs.mkdir(folder);
   }
 };
 
-// Multer middleware
-export const upload = multer({
-  storage,
-  fileFilter,
-  limits: {
-    fileSize: 5 * 1024 * 1024, // 5MB
-  },
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, async () => {
+  createFolderIsNotExist(uploadDir);
+  createFolderIsNotExist(storeImage);
+  console.log(`Server running. Use on port:${PORT}`);
 });
-
-// Helper function to move file from temp to public
-export function moveFileToPublic(tempFilePath, publicFileName) {
-  const source = tempFilePath;
-  const destination = path.join(publicDir, publicFileName);
-
-  try {
-    fs.renameSync(source, destination);
-    return `/photos/${publicFileName}`;
-  } catch (error) {
-    console.error("Error moving file:", error);
-    throw error;
-  }
-}
-
-// Helper function to delete file from public
-export function deletePhotoFile(photoURL) {
-  if (!photoURL || !photoURL.startsWith("/photos/")) {
-    return;
-  }
-
-  const fileName = photoURL.replace("/photos/", "");
-  const filePath = path.join(publicDir, fileName);
-
-  try {
-    if (fs.existsSync(filePath)) {
-      fs.unlinkSync(filePath);
-    }
-  } catch (error) {
-    console.error("Error deleting file:", error);
-  }
-}
-
-export default upload;

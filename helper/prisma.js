@@ -1,26 +1,23 @@
+import "dotenv/config";
+import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@prisma/client";
+import { Pool } from "pg";
 
-function createPrismaClient() {
-  const stub = {
-    $connect: async () => undefined,
-    $disconnect: async () => undefined,
-    $executeRaw: async () => undefined,
-    $queryRaw: async () => [],
-  };
+const connectionString = process.env.DATABASE_URL;
 
-  if (!process.env.DATABASE_URL) {
-    return stub;
-  }
-
-  try {
-    return new PrismaClient();
-  } catch (error) {
-    console.warn("Prisma client initialization failed, using fallback stub:", error.message);
-    return stub;
-  }
+if (!connectionString) {
+  throw new Error("DATABASE_URL is not defined");
 }
 
-const prisma = globalThis.prisma ?? createPrismaClient();
+const pool = new Pool({ connectionString });
+const adapter = new PrismaPg(pool);
+
+const prisma =
+  globalThis.prisma ??
+  new PrismaClient({
+    adapter,
+    log: ["query", "info", "warn", "error"],
+  });
 
 if (process.env.NODE_ENV !== "production") {
   globalThis.prisma = prisma;

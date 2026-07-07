@@ -1,81 +1,88 @@
-import { loadDb, saveDb } from "../helper/JsonDb.js";
-
-function getFeedbacksFromDb() {
-  const db = loadDb();
-  return Array.isArray(db.feedback) ? db.feedback : [];
-}
+import prisma from "../helper/prisma.js";
 
 function serializeFeedback(item) {
   return {
     ...item,
-    id: item.id === undefined || item.id === null ? null : Number(item.id),
+    id: Number(item.id),
     rating: Number(item.rating),
   };
 }
 
-export function findAll() {
-  return getFeedbacksFromDb().map(serializeFeedback);
+export async function findAll() {
+  const feedback = await prisma.feedback.findMany({
+    orderBy: { createdAt: "desc" },
+  });
+
+  return feedback.map(serializeFeedback);
 }
 
-export function findByPk(id) {
-  return getFeedbacksFromDb().find((item) => String(item.id) === String(id)) || null;
+export async function findByPk(id) {
+  const feedback = await prisma.feedback.findUnique({
+    where: { id: Number(id) },
+  });
+
+  return feedback ? serializeFeedback(feedback) : null;
 }
 
-export function create(payload) {
-  const db = loadDb();
-  const feedback = Array.isArray(db.feedback) ? db.feedback : [];
-  const nextId = feedback.reduce((maxId, item) => Math.max(maxId, Number(item.id) || 0), 0) + 1;
-
-  const created = {
-    id: nextId,
-    rating: Number(payload.rating),
-    text: payload.text,
-    author: payload.author,
-    location: payload.location,
-    createdAt: new Date().toISOString(),
-  };
-
-  feedback.push(created);
-  db.feedback = feedback;
-  saveDb(db);
+export async function create(payload) {
+  const created = await prisma.feedback.create({
+    data: {
+      rating: Number(payload.rating),
+      text: payload.text,
+      author: payload.author,
+      location: payload.location,
+    },
+  });
 
   return serializeFeedback(created);
 }
 
-export function update(id, payload) {
-  const db = loadDb();
-  const feedback = Array.isArray(db.feedback) ? db.feedback : [];
-  const targetIndex = feedback.findIndex((item) => String(item.id) === String(id));
+export async function update(id, payload) {
+  try {
+    const data = {};
 
-  if (targetIndex < 0) {
-    return null;
+    if (payload.rating !== undefined) {
+      data.rating = Number(payload.rating);
+    }
+
+    if (payload.text !== undefined) {
+      data.text = payload.text;
+    }
+
+    if (payload.author !== undefined) {
+      data.author = payload.author;
+    }
+
+    if (payload.location !== undefined) {
+      data.location = payload.location;
+    }
+
+    const updated = await prisma.feedback.update({
+      where: { id: Number(id) },
+      data,
+    });
+
+    return serializeFeedback(updated);
+  } catch (error) {
+    if (error?.code === "P2025") {
+      return null;
+    }
+    throw error;
   }
-
-  const updated = {
-    ...feedback[targetIndex],
-    ...payload,
-    rating: payload.rating !== undefined ? Number(payload.rating) : Number(feedback[targetIndex].rating),
-  };
-
-  feedback[targetIndex] = updated;
-  db.feedback = feedback;
-  saveDb(db);
-
-  return serializeFeedback(updated);
 }
 
-export function destroy(id) {
-  const db = loadDb();
-  const feedback = Array.isArray(db.feedback) ? db.feedback : [];
-  const filtered = feedback.filter((item) => String(item.id) !== String(id));
-
-  if (filtered.length === feedback.length) {
-    return false;
+export async function destroy(id) {
+  try {
+    await prisma.feedback.delete({
+      where: { id: Number(id) },
+    });
+    return true;
+  } catch (error) {
+    if (error?.code === "P2025") {
+      return false;
+    }
+    throw error;
   }
-
-  db.feedback = filtered;
-  saveDb(db);
-  return true;
 }
 
 export default { findAll, findByPk, create, update, destroy };

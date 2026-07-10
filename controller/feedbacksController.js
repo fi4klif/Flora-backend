@@ -3,7 +3,7 @@ import { asyncHandler } from "../helper/asyncHandler.js";
 import * as feedbackModel from "../model/feedbackModel.js";
 
 export const getFeedbackList = asyncHandler(async (req, res) => {
-  const { page = 1, perPage = 3, sortBy = "createdAt", sortOrder = "desc" } = req.query;
+  const { page = 1, perPage = 9, sortBy = "createdAt", sortOrder = "desc" } = req.query;
 
   const limit = Number(perPage);
   const offset = (Number(page) - 1) * limit;

@@ -30,7 +30,7 @@ export const getAllBouquets = async (req, res, next) => {
 
 export const getBestsellers = async (req, res, next) => {
   try {
-    const { page = 1, perPage = 8, sortBy = "createdAt", sortOrder = "asc" } = req.query;
+    const { page = 1, perPage = 9, sortBy = "createdAt", sortOrder = "asc" } = req.query;
     const limit = Number(perPage);
     const offset = (Number(page) - 1) * limit;
     const result = await bouquetModel.findAndCountAll({

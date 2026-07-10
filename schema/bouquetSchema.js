@@ -2,7 +2,7 @@ import Joi from "joi";
 
 export const getBouquetsQuerySchema = Joi.object({
   page: Joi.number().integer().min(1).default(1),
-  perPage: Joi.number().integer().min(1).default(10),
+  perPage: Joi.number().integer().min(1).default(8),
   sortBy: Joi.string().valid("price", "title", "createdAt").default("createdAt"),
   sortOrder: Joi.string().valid("asc", "desc").default("asc"),
 });
@@ -27,7 +27,7 @@ export const getBestsellers = async (req, res, next) => {
     const result = await bouquetModel.findAndCountAll({
       where: { favorite: true },
       limit: Number(perPage) || 10,
-      offset: ((Number(page) || 1) - 1) * (Number(perPage) || 10),
+      offset: ((Number(page) || 1) - 1) * (Number(perPage) || 8),
       order: [[sortBy || "createdAt", sortOrder || "asc"]],
     });
 
@@ -36,7 +36,7 @@ export const getBestsellers = async (req, res, next) => {
       meta: {
         total: result.count,
         page: Number(page) || 1,
-        perPage: Number(perPage) || 10,
+        perPage: Number(perPage) || 8,
       },
     });
   } catch (error) {

@@ -23,7 +23,7 @@
         "summary": "Get all bouquets with pagination and sorting",
         "parameters": [
           { "name": "page", "in": "query", "schema": { "type": "integer", "example": 1 } },
-          { "name": "perPage", "in": "query", "schema": { "type": "integer", "example": 10 } },
+          { "name": "perPage", "in": "query", "schema": { "type": "integer", "example": 8 } },
           {
             "name": "sortBy",
             "in": "query",
@@ -139,7 +139,7 @@
         "summary": "Get bestsellers with pagination and sorting",
         "parameters": [
           { "name": "page", "in": "query", "schema": { "type": "integer", "example": 1 } },
-          { "name": "perPage", "in": "query", "schema": { "type": "integer", "example": 10 } },
+          { "name": "perPage", "in": "query", "schema": { "type": "integer", "example": 3 } },
           {
             "name": "sortBy",
             "in": "query",
@@ -218,7 +218,7 @@
             "in": "query",
             "description": "Number of items per page",
             "required": false,
-            "schema": { "type": "integer", "default": 1, "example": 10 }
+            "schema": { "type": "integer", "default": 1, "example": 3 }
           },
           {
             "name": "sortBy",

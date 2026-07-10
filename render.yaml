@@ -1,15 +1,15 @@
-services:
-  - type: pgo
-    name: flora-postgres
+databases:
+  - name: flora-postgres
     databaseName: flora_db
     user: flora_user
     plan: free
+
+services:
   - type: web
     name: flora-backend
     runtime: node
     plan: free
     buildCommand: "npm install && npx prisma db push"
-    # Команда запуску береться з package.json
     startCommand: "npm start"
     envVars:
       - key: DATABASE_URL
@@ -19,7 +19,6 @@ services:
 
       - key: NODE_ENV
         value: production
-
       - key: CORS_ORIGIN
         value: "*"
 

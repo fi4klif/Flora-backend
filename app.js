@@ -23,7 +23,7 @@ app.use(morgan(loggerFormat));
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || config.corsOrigin.includes(origin)) {
+      if (!origin || config.corsOrigin.includes("*") || config.corsOrigin.includes(origin)) {
         callback(null, true);
         return;
       }

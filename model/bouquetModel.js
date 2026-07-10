@@ -1,4 +1,5 @@
 import prisma from "../helper/prisma.js";
+import { genericFindAndCountAll } from "../helper/pagination.js";
 
 function serializeBouquet(item) {
   return {
@@ -9,12 +10,8 @@ function serializeBouquet(item) {
   };
 }
 
-export async function findAll() {
-  const bouquets = await prisma.bouquet.findMany({
-    orderBy: { createdAt: "desc" },
-  });
-
-  return bouquets.map(serializeBouquet);
+export async function findAndCountAll(options = {}) {
+  return genericFindAndCountAll(prisma.bouquet, options, serializeBouquet);
 }
 
 export async function findByPk(id) {
@@ -31,8 +28,7 @@ export async function create(payload) {
       title: payload.title,
       description: payload.description ?? "",
       price: Number(payload.price),
-      img1x: payload.img1x ?? payload.photoURL ?? "/image/default-bouquet@1x.jpg",
-      img2x: payload.img2x ?? payload.photoURL ?? "/image/default-bouquet@2x.webp",
+      image: payload.image,
       favorite: Boolean(payload.favorite ?? false),
     },
   });
@@ -60,12 +56,8 @@ export async function update(id, payload) {
       data.favorite = Boolean(payload.favorite);
     }
 
-    if (payload.img1x !== undefined) {
-      data.img1x = payload.img1x;
-    }
-
-    if (payload.img2x !== undefined) {
-      data.img2x = payload.img2x;
+    if (payload.image !== undefined) {
+      data.image = payload.image;
     }
 
     const updated = await prisma.bouquet.update({
@@ -96,4 +88,4 @@ export async function destroy(id) {
   }
 }
 
-export default { findAll, findByPk, create, update, destroy };
+export default { findAndCountAll, findByPk, create, update, destroy };

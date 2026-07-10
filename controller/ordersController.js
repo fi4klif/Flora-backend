@@ -3,9 +3,13 @@ import { asyncHandler } from "../helper/asyncHandler.js";
 import * as orderModel from "../model/orderModal.js";
 import { apiMessages } from "../constant/messages.js";
 
-export const getOrders = asyncHandler(async (_req, res) => {
-  const orders = await orderModel.findAll();
-  res.status(HTTP_STATUS.OK).json(orders);
+export const getOrders = asyncHandler(async (req, res) => {
+  const { sortBy = "createdAt", sortOrder = "asc" } = req.query;
+
+  const orders = await orderModel.findAndCountAll({
+    order: [[sortBy, sortOrder]],
+  });
+  res.status(HTTP_STATUS.OK).json(orders.rows);
 });
 
 export const getOrderById = asyncHandler(async (req, res) => {

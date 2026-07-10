@@ -14,6 +14,14 @@ export const updateFeedbackSchema = Joi.object({
   text: Joi.string().trim().min(10).max(2000).label("Feedback text"),
   author: Joi.string().trim().min(2).max(100).label("Author"),
   location: Joi.string().trim().min(2).max(100).label("Location"),
+});
+
+export const getFeedbackQuerySchema = Joi.object({
+  page: Joi.number().integer().min(1).default(1),
+  perPage: Joi.number().integer().min(1).default(10),
+  sortBy: Joi.string().valid("rating", "location", "createdAt").default("createdAt"),
+  sortOrder: Joi.string().valid("asc", "desc").default("asc"),
 })
+
   .min(1)
   .messages(commonJoiMessages);

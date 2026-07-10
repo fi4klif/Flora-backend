@@ -11,8 +11,7 @@ model Bouquet {
   title       String
   description String   @default("")
   price       Float
-  img1x       String   @default("/image/default-bouquet@1x.jpg")
-  img2x       String   @default("/image/default-bouquet@2x.webp")
+  image       String?
   favorite    Boolean  @default(false)
   createdAt   DateTime @default(now())
   orders      Order[]

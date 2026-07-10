@@ -7,7 +7,7 @@
   },
   "servers": [
     {
-      "url": "http://localhost:3001",
+      "url": "/",
       "description": "Local development server"
     }
   ],
@@ -20,24 +20,66 @@
     "/api/bouquets": {
       "get": {
         "tags": ["Bouquets"],
-        "summary": "Get all bouquets",
-        "responses": { "200": { "description": "OK" } }
+        "summary": "Get all bouquets with pagination and sorting",
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "example": 1 } },
+          { "name": "perPage", "in": "query", "schema": { "type": "integer", "example": 10 } },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["price", "title", "createdAt"], "example": "createdAt" }
+          },
+          {
+            "name": "sortOrder",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["asc", "desc"], "example": "asc" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": { "type": "array", "items": { "$ref": "#/components/schemas/Bouquet" } },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "total": { "type": "integer" },
+                        "page": { "type": "integer" },
+                        "perPage": { "type": "integer" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       },
       "post": {
         "tags": ["Bouquets"],
         "summary": "Create bouquet",
         "requestBody": {
           "required": true,
-          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/BouquetCreate" } } }
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/BouquetCreate" }
+            }
+          }
         },
-        "responses": { "201": { "description": "Created" } }
-      }
-    },
-    "/api/bouquets/bestsellers": {
-      "get": {
-        "tags": ["Bouquets"],
-        "summary": "Get bestsellers",
-        "responses": { "200": { "description": "OK" } }
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Bouquet" }
+              }
+            }
+          }
+        }
       }
     },
     "/api/bouquets/{id}": {
@@ -45,7 +87,17 @@
         "tags": ["Bouquets"],
         "summary": "Get bouquet by id",
         "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
-        "responses": { "200": { "description": "OK" }, "404": { "description": "Not found" } }
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Bouquet" }
+              }
+            }
+          },
+          "404": { "description": "Not found" }
+        }
       },
       "put": {
         "tags": ["Bouquets"],
@@ -53,119 +105,422 @@
         "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
         "requestBody": {
           "required": true,
-          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/BouquetUpdate" } } }
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/BouquetUpdate" }
+            }
+          }
         },
-        "responses": { "200": { "description": "Updated" }, "404": { "description": "Not found" } }
+        "responses": {
+          "200": {
+            "description": "Updated",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Bouquet" }
+              }
+            }
+          },
+          "404": { "description": "Not found" }
+        }
       },
       "delete": {
         "tags": ["Bouquets"],
         "summary": "Delete bouquet",
         "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
-        "responses": { "200": { "description": "Deleted" }, "404": { "description": "Not found" } }
+        "responses": {
+          "200": { "description": "Deleted" },
+          "404": { "description": "Not found" }
+        }
       }
     },
-    "/api/bouquets/{id}/favorite": {
+    "/api/bouquets/bestsellers": {
+      "get": {
+        "tags": ["Bouquets"],
+        "summary": "Get bestsellers with pagination and sorting",
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "example": 1 } },
+          { "name": "perPage", "in": "query", "schema": { "type": "integer", "example": 10 } },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["price", "title", "createdAt"], "example": "createdAt" }
+          },
+          {
+            "name": "sortOrder",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["asc", "desc"], "example": "asc" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": { "type": "array", "items": { "$ref": "#/components/schemas/Bouquet" } },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "total": { "type": "integer" },
+                        "page": { "type": "integer" },
+                        "perPage": { "type": "integer" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/bouquets/{id}/image": {
       "patch": {
         "tags": ["Bouquets"],
-        "summary": "Toggle favorite flag",
+        "summary": "Upload bouquet image",
         "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
         "requestBody": {
           "required": true,
-          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/FavoriteUpdate" } } }
+          "content": {
+            "multipart/form-data": {
+              "schema": { "$ref": "#/components/schemas/PhotoUpload" }
+            }
+          }
         },
-        "responses": { "200": { "description": "Updated" } }
-      }
-    },
-    "/api/bouquets/{id}/photo": {
-      "patch": {
-        "tags": ["Bouquets"],
-        "summary": "Upload bouquet photo",
-        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
-        "requestBody": {
-          "required": true,
-          "content": { "multipart/form-data": { "schema": { "$ref": "#/components/schemas/PhotoUpload" } } }
-        },
-        "responses": { "200": { "description": "Updated" } }
+        "responses": {
+          "200": {
+            "description": "Updated",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Bouquet" }
+              }
+            }
+          }
+        }
       }
     },
     "/api/feedbacks": {
       "get": {
         "tags": ["Feedback"],
-        "summary": "Get all feedback",
-        "responses": { "200": { "description": "OK" } }
+        "summary": "Get all feedback with pagination and sorting",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number",
+            "required": false,
+            "schema": { "type": "integer", "default": 1, "example": 1 }
+          },
+          {
+            "name": "perPage",
+            "in": "query",
+            "description": "Number of items per page",
+            "required": false,
+            "schema": { "type": "integer", "default": 1, "example": 10 }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "description": "Field to sort by",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["Rating", "Location", "createdAt"],
+              "default": "createdAt",
+              "example": "createdAt"
+            }
+          },
+          {
+            "name": "sortOrder",
+            "in": "query",
+            "description": "Sort order (ascending or descending)",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["asc", "desc"],
+              "default": "asc",
+              "example": "asc"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A paginated list of feedback",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/Feedback" }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "total": { "type": "integer", "example": 25 },
+                        "page": { "type": "integer", "example": 1 },
+                        "perPage": { "type": "integer", "example": 10 }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       },
       "post": {
         "tags": ["Feedback"],
-        "summary": "Create feedback",
+        "summary": "Create a new feedback",
         "requestBody": {
           "required": true,
-          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/FeedbackCreate" } } }
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/FeedbackCreate" }
+            }
+          }
         },
-        "responses": { "201": { "description": "Created" } }
+        "responses": {
+          "201": {
+            "description": "Feedback created successfully",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Feedback" }
+              }
+            }
+          },
+          "400": { "description": "Validation error" }
+        }
       }
     },
     "/api/feedbacks/{id}": {
       "get": {
         "tags": ["Feedback"],
-        "summary": "Get feedback by id",
-        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
-        "responses": { "200": { "description": "OK" }, "404": { "description": "Not found" } }
+        "summary": "Get feedback by ID",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Feedback ID",
+            "schema": { "type": "integer", "example": 1 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Feedback details",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Feedback" }
+              }
+            }
+          },
+          "404": { "description": "Feedback not found" }
+        }
       },
       "put": {
         "tags": ["Feedback"],
-        "summary": "Update feedback",
-        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "summary": "Update feedback by ID",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Feedback ID",
+            "schema": { "type": "integer", "example": 1 }
+          }
+        ],
         "requestBody": {
           "required": true,
-          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/FeedbackUpdate" } } }
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/FeedbackUpdate" }
+            }
+          }
         },
-        "responses": { "200": { "description": "Updated" }, "404": { "description": "Not found" } }
+        "responses": {
+          "200": {
+            "description": "Feedback updated successfully",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Feedback" }
+              }
+            }
+          },
+          "400": { "description": "Validation error" },
+          "404": { "description": "Feedback not found" }
+        }
       },
       "delete": {
         "tags": ["Feedback"],
-        "summary": "Delete feedback",
-        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
-        "responses": { "200": { "description": "Deleted" }, "404": { "description": "Not found" } }
+        "summary": "Delete feedback by ID",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Feedback ID",
+            "schema": { "type": "integer", "example": 1 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Feedback deleted successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string", "example": "Feedback deleted successfully" }
+                  }
+                }
+              }
+            }
+          },
+          "404": { "description": "Feedback not found" }
+        }
       }
     },
     "/api/orders": {
       "get": {
         "tags": ["Orders"],
-        "summary": "Get all orders",
-        "responses": { "200": { "description": "OK" } }
-      },
-      "post": {
-        "tags": ["Orders"],
-        "summary": "Create order",
-        "requestBody": {
-          "required": true,
-          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OrderCreate" } } }
-        },
-        "responses": { "201": { "description": "Created" } }
+        "summary": "Get all orders with sorting (no pagination)",
+        "parameters": [
+          {
+            "name": "sortBy",
+            "in": "query",
+            "description": "Field to sort by",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["productId", "address", "createdAt"],
+              "default": "createdAt",
+              "example": "createdAt"
+            }
+          },
+          {
+            "name": "sortOrder",
+            "in": "query",
+            "description": "Sort order (ascending or descending)",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["asc", "desc"],
+              "default": "asc",
+              "example": "asc"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A list of all orders sorted accordingly",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Order" }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/orders/{id}": {
       "get": {
         "tags": ["Orders"],
-        "summary": "Get order by id",
-        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
-        "responses": { "200": { "description": "OK" }, "404": { "description": "Not found" } }
+        "summary": "Get order by ID",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Order ID",
+            "schema": { "type": "integer", "example": 1 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Order details",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Order" }
+              }
+            }
+          },
+          "404": { "description": "Order not found" }
+        }
       },
       "put": {
         "tags": ["Orders"],
-        "summary": "Update order",
-        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "summary": "Update order by ID",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Order ID",
+            "schema": { "type": "integer", "example": 1 }
+          }
+        ],
         "requestBody": {
           "required": true,
-          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OrderCreate" } } }
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/OrderCreate" }
+            }
+          }
         },
-        "responses": { "200": { "description": "Updated" }, "404": { "description": "Not found" } }
+        "responses": {
+          "200": {
+            "description": "Order updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string", "example": "Order updated successfully" },
+                    "order": { "$ref": "#/components/schemas/Order" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "description": "Validation error" },
+          "404": { "description": "Order not found" }
+        }
       },
       "delete": {
         "tags": ["Orders"],
-        "summary": "Delete order",
-        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
-        "responses": { "200": { "description": "Deleted" }, "404": { "description": "Not found" } }
+        "summary": "Delete order by ID",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Order ID",
+            "schema": { "type": "integer", "example": 1 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Order deleted successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string", "example": "Order deleted successfully" }
+                  }
+                }
+              }
+            }
+          },
+          "404": { "description": "Order not found" }
+        }
       }
     }
   },
@@ -174,88 +529,101 @@
       "Bouquet": {
         "type": "object",
         "properties": {
-          "id": { "type": "integer" },
-          "title": { "type": "string" },
-          "description": { "type": "string" },
-          "price": { "type": "number" },
-          "img1x": { "type": "string" },
-          "img2x": { "type": "string" },
-          "favorite": { "type": "boolean" },
-          "createdAt": { "type": "string", "format": "date-time" }
+          "id": { "type": "integer", "example": 1 },
+          "title": { "type": "string", "example": "Весняна ніжність" },
+          "description": { "type": "string", "example": "Чудовий букет з тюльпанів та нарцисів." },
+          "price": { "type": "number", "example": 850 },
+          "image": { "type": "string", "example": "https://res.cloudinary.com/example/image/upload/v1/bouquet.jpg" },
+          "favorite": { "type": "boolean", "example": true },
+          "createdAt": { "type": "string", "format": "date-time", "example": "2024-03-10T12:00:00Z" }
         }
       },
       "BouquetCreate": {
         "type": "object",
         "required": ["title", "price"],
         "properties": {
-          "title": { "type": "string" },
-          "description": { "type": "string" },
-          "price": { "type": "number" },
-          "favorite": { "type": "boolean" },
-          "img1x": { "type": "string" },
-          "img2x": { "type": "string" }
+          "title": { "type": "string", "example": "Весняна ніжність" },
+          "description": { "type": "string", "example": "Чудовий букет з тюльпанів та нарцисів." },
+          "price": { "type": "number", "example": 850 },
+          "favorite": { "type": "boolean", "example": false },
+          "image": { "type": "string", "example": "https://res.cloudinary.com/example/image/upload/v1/bouquet.jpg" }
         }
       },
       "BouquetUpdate": {
         "type": "object",
         "properties": {
-          "title": { "type": "string" },
-          "description": { "type": "string" },
-          "price": { "type": "number" },
-          "favorite": { "type": "boolean" },
-          "img1x": { "type": "string" },
-          "img2x": { "type": "string" }
+          "title": { "type": "string", "example": "Оновлена весняна ніжність" },
+          "description": { "type": "string", "example": "Оновлений опис букета." },
+          "price": { "type": "number", "example": 950 },
+          "favorite": { "type": "boolean", "example": true },
+          "image": { "type": "string", "example": "https://res.cloudinary.com/example/image/upload/v1/bouquet.jpg" }
         }
       },
       "FavoriteUpdate": {
         "type": "object",
         "required": ["favorite"],
-        "properties": { "favorite": { "type": "boolean" } }
+        "properties": {
+          "favorite": { "type": "boolean", "example": true }
+        }
       },
       "PhotoUpload": {
         "type": "object",
-        "required": ["photo"],
-        "properties": { "photo": { "type": "string", "format": "binary" } }
+        "required": ["image"],
+        "properties": {
+          "image": { "type": "string", "format": "binary", "description": "Файл зображення для завантаження" }
+        }
       },
       "Feedback": {
         "type": "object",
         "properties": {
-          "id": { "type": "integer" },
-          "rating": { "type": "integer" },
-          "text": { "type": "string" },
-          "author": { "type": "string" },
-          "location": { "type": "string" },
-          "createdAt": { "type": "string", "format": "date-time" }
+          "id": { "type": "integer", "example": 10 },
+          "rating": { "type": "integer", "example": 5 },
+          "text": { "type": "string", "example": "Дуже красиві квіти, стояли цілий тиждень!" },
+          "author": { "type": "string", "example": "Марія" },
+          "location": { "type": "string", "example": "м. Київ" },
+          "createdAt": { "type": "string", "format": "date-time", "example": "2024-04-15T10:30:00Z" }
         }
       },
       "FeedbackCreate": {
         "type": "object",
         "required": ["rating", "text", "author", "location"],
         "properties": {
-          "rating": { "type": "integer" },
-          "text": { "type": "string" },
-          "author": { "type": "string" },
-          "location": { "type": "string" }
+          "rating": { "type": "integer", "example": 5 },
+          "text": { "type": "string", "example": "Дуже красиві квіти, стояли цілий тиждень!" },
+          "author": { "type": "string", "example": "Марія" },
+          "location": { "type": "string", "example": "м. Київ" }
         }
       },
       "FeedbackUpdate": {
         "type": "object",
         "properties": {
-          "rating": { "type": "integer" },
-          "text": { "type": "string" },
-          "author": { "type": "string" },
-          "location": { "type": "string" }
+          "rating": { "type": "integer", "example": 4 },
+          "text": { "type": "string", "example": "Квіти гарні, але доставка запізнилась." },
+          "author": { "type": "string", "example": "Марія" },
+          "location": { "type": "string", "example": "м. Київ" }
+        }
+      },
+      "Order": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 101 },
+          "name": { "type": "string", "example": "Олександр Іванов" },
+          "phone": { "type": "string", "example": "+380501234567" },
+          "address": { "type": "string", "example": "м. Київ, вул. Хрещатик, 1" },
+          "comment": { "type": "string", "example": "Зателефонуйте за годину до доставки" },
+          "productId": { "type": "integer", "nullable": true, "example": 3 },
+          "createdAt": { "type": "string", "format": "date-time", "example": "2024-05-01T14:20:00Z" }
         }
       },
       "OrderCreate": {
         "type": "object",
         "required": ["name", "phone", "address"],
         "properties": {
-          "name": { "type": "string" },
-          "phone": { "type": "string" },
-          "address": { "type": "string" },
-          "comment": { "type": "string" },
-          "productId": { "type": "integer", "nullable": true }
+          "name": { "type": "string", "example": "Олександр Іванов" },
+          "phone": { "type": "string", "example": "+380501234567" },
+          "address": { "type": "string", "example": "м. Київ, вул. Хрещатик, 1" },
+          "comment": { "type": "string", "example": "Зателефонуйте за годину до доставки" },
+          "productId": { "type": "integer", "nullable": true, "example": 3 }
         }
       }
     }

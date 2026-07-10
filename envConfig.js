@@ -21,16 +21,14 @@ const config = {
   corsOrigin: parseCorsOrigin(),
   dbFilePath: process.env.DB_FILE_PATH || path.join(__dirname, "db", "db.json"),
   cloudinary: {
-    cloudName: process.env.CLOUDINARY_CLOUD_NAME?.trim(),
-    apiKey: process.env.CLOUDINARY_API_KEY?.trim(),
-    apiSecret: process.env.CLOUDINARY_API_SECRET?.trim(),
-    folder: process.env.CLOUDINARY_FOLDER?.trim() || "flora",
+    cloudName: process.env.CLOUDINARY_CLOUD_NAME,
+    apiKey: process.env.CLOUDINARY_API_KEY,
+    apiSecret: process.env.CLOUDINARY_API_SECRET,
+    folder: process.env.CLOUDINARY_FOLDER ?? "flora",
   },
 
   database: {
-    url:
-      process.env.DATABASE_URL ||
-      "postgresql://finklif:finklif@localhost:5433/flora_db",
+    url: process.env.DATABASE_URL || "postgresql://finklif:finklif@localhost:5433/flora_db",
     dialect: "postgres",
     logging: process.env.NODE_ENV === "development" ? console.log : false,
     pool: {

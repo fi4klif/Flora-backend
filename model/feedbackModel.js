@@ -1,4 +1,5 @@
 import prisma from "../helper/prisma.js";
+import { genericFindAndCountAll } from "../helper/pagination.js";
 
 function serializeFeedback(item) {
   return {
@@ -8,12 +9,8 @@ function serializeFeedback(item) {
   };
 }
 
-export async function findAll() {
-  const feedback = await prisma.feedback.findMany({
-    orderBy: { createdAt: "desc" },
-  });
-
-  return feedback.map(serializeFeedback);
+export async function findAndCountAll(options = {}) {
+  return genericFindAndCountAll(prisma.feedback, options, serializeFeedback);
 }
 
 export async function findByPk(id) {
@@ -85,4 +82,4 @@ export async function destroy(id) {
   }
 }
 
-export default { findAll, findByPk, create, update, destroy };
+export default { findAndCountAll, findByPk, create, update, destroy };

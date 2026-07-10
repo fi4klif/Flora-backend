@@ -2,9 +2,26 @@ import { HTTP_STATUS } from "../constant/httpStatus.js";
 import { asyncHandler } from "../helper/asyncHandler.js";
 import * as feedbackModel from "../model/feedbackModel.js";
 
-export const getFeedbackList = asyncHandler(async (_req, res) => {
-  const feedback = await feedbackModel.findAll();
-  res.status(HTTP_STATUS.OK).json(feedback);
+export const getFeedbackList = asyncHandler(async (req, res) => {
+  const { page = 1, perPage = 10, sortBy = "createdAt", sortOrder = "desc" } = req.query;
+
+  const limit = Number(perPage);
+  const offset = (Number(page) - 1) * limit;
+
+  const result = await feedbackModel.findAndCountAll({
+    limit,
+    offset,
+    order: [[sortBy, sortOrder]],
+  });
+
+  return res.status(HTTP_STATUS.OK).json({
+    data: result.rows,
+    meta: {
+      total: result.count,
+      page: Number(page),
+      perPage: limit,
+    },
+  });
 });
 
 export const getFeedbackById = asyncHandler(async (req, res) => {

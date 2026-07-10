@@ -1,30 +1,66 @@
-import * as bouquetService from "../service/bouquetService.js";
-import { HTTP_STATUS } from "../constant/httpStatus.js";
-import { apiMessages } from "../constant/messages.js";
+import bouquetModel from "../model/bouquetModel.js";
+import { HttpError } from "../middleware/error.js";
+import cloudinary from "../config/cloudinary.js";
+import streamifier from "streamifier";
 
 export const getAllBouquets = async (req, res, next) => {
   try {
-    const bouquets = await bouquetService.getAllBouquets();
-    res.status(HTTP_STATUS.OK).json(bouquets);
+    const { page = 1, perPage = 10, sortBy = "createdAt", sortOrder = "asc" } = req.query;
+    const limit = Number(perPage);
+    const offset = (Number(page) - 1) * limit;
+
+    const result = await bouquetModel.findAndCountAll({
+      limit,
+      offset,
+      order: [[sortBy, sortOrder]],
+    });
+
+    res.status(200).json({
+      data: result.rows,
+      meta: {
+        total: result.count,
+        page: Number(page),
+        perPage: limit,
+      },
+    });
   } catch (error) {
     next(error);
   }
 };
 
-export const getBestSellers = async (req, res, next) => {
+export const getBestsellers = async (req, res, next) => {
   try {
-    const bestsellers = await bouquetService.getBestSellers();
-    res.status(HTTP_STATUS.OK).json(bestsellers);
+    const { page = 1, perPage = 10, sortBy = "createdAt", sortOrder = "asc" } = req.query;
+    const limit = Number(perPage);
+    const offset = (Number(page) - 1) * limit;
+    const result = await bouquetModel.findAndCountAll({
+      where: { favorite: true },
+      limit,
+      offset,
+      order: [[sortBy, sortOrder]],
+    });
+
+    res.status(200).json({
+      data: result.rows,
+      meta: {
+        total: result.count,
+        page: Number(page),
+        perPage: limit,
+      },
+    });
   } catch (error) {
     next(error);
   }
 };
 
 export const getBouquetById = async (req, res, next) => {
+  const { id } = req.params;
   try {
-    const { id } = req.params;
-    const bouquet = await bouquetService.getBouquetById(id);
-    res.status(HTTP_STATUS.OK).json(bouquet);
+    const result = await bouquetModel.findByPk(id);
+    if (!result) {
+      return next(new HttpError(404, "Букет не знайдено"));
+    }
+    res.status(200).json(result);
   } catch (error) {
     next(error);
   }
@@ -32,75 +68,81 @@ export const getBouquetById = async (req, res, next) => {
 
 export const createBouquet = async (req, res, next) => {
   try {
-    const data = req.validateBody;
-    const bouquet = await bouquetService.createBouquet(data, req.file);
-    res.status(HTTP_STATUS.CREATED).json(bouquet);
+    const { title, description, price, favorite, image } = req.body;
+
+    const result = await bouquetModel.create({
+      title,
+      description,
+      price,
+      favorite,
+      image,
+    });
+
+    res.status(201).json(result);
   } catch (error) {
     next(error);
   }
 };
 
 export const updateBouquet = async (req, res, next) => {
+  const { id } = req.params;
   try {
-    const { id } = req.params;
-    const data = req.validateBody;
-    const bouquet = await bouquetService.updateBouquet(id, data);
-    res.status(HTTP_STATUS.OK).json(bouquet);
+    const result = await bouquetModel.update(id, req.body);
+    if (!result) {
+      return next(new HttpError(404, "Букет не знайдено"));
+    }
+    res.status(200).json(result);
   } catch (error) {
     next(error);
   }
 };
 
 export const deleteBouquet = async (req, res, next) => {
+  const { id } = req.params;
   try {
-    const { id } = req.params;
-    const result = await bouquetService.deleteBouquet(id);
-    res.status(HTTP_STATUS.OK).json(result);
+    const result = await bouquetModel.destroy(id);
+    if (!result) {
+      return next(new HttpError(404, "Букет не знайдено"));
+    }
+    res.status(200).json({ message: "Букет видалено" });
   } catch (error) {
     next(error);
   }
 };
 
-export const updateFavoriteBouquet = async (req, res, next) => {
-  try {
-    const { id } = req.params;
-    const { favorite } = req.validateBody;
-    const bouquet = await bouquetService.updateFavoriteBouquet(id, favorite);
-    res.status(HTTP_STATUS.OK).json(bouquet);
-  } catch (error) {
-    next(error);
+export const uploadPhoto = async (req, res, next) => {
+  const { id } = req.params;
+
+  if (!req.file) {
+    return next(new HttpError(400, "Файл не знайдено у запиті"));
   }
-};
 
-export const updateBouquetPhoto = async (req, res, next) => {
   try {
-    const { id } = req.params;
-
-    if (!req.file) {
-      return res.status(HTTP_STATUS.BAD_REQUEST).json({
-        message: apiMessages.photoRequired,
+    const uploadFromBuffer = (fileBuffer) => {
+      return new Promise((resolve, reject) => {
+        let cld_upload_stream = cloudinary.uploader.upload_stream({ folder: "flora" }, (error, result) => {
+          if (result) {
+            resolve(result);
+          } else {
+            reject(error);
+          }
+        });
+        streamifier.createReadStream(fileBuffer).pipe(cld_upload_stream);
       });
+    };
+
+    const result = await uploadFromBuffer(req.file.buffer);
+    const parts = result.secure_url.split("/upload/");
+    const optimizedUrl = `${parts[0]}/upload/f_auto,q_auto/${parts[1]}`;
+    const updatedBouquet = await bouquetModel.update(id, { image: optimizedUrl });
+
+    if (!updatedBouquet) {
+      return next(new HttpError(404, "Букет не знайдено"));
     }
 
-    const bouquet = await bouquetService.uploadBouquetPhoto(id, req.file);
-    res.status(HTTP_STATUS.OK).json({
-      message: apiMessages.photoUploaded,
-      bouquet,
-    });
+    res.status(200).json(updatedBouquet);
   } catch (error) {
-    next(error);
-  }
-};
-
-export const deleteBouquetPhoto = async (req, res, next) => {
-  try {
-    const { id } = req.params;
-    const bouquet = await bouquetService.deleteBouquetPhoto(id);
-    res.status(HTTP_STATUS.OK).json({
-      message: apiMessages.photoDeleted,
-      bouquet,
-    });
-  } catch (error) {
-    next(error);
+    console.error("Помилка завантаження в Cloudinary:", error);
+    next(new HttpError(500, "Помилка сервера при збереженні фото"));
   }
 };

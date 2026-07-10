@@ -1,5 +1,6 @@
 import { HTTP_STATUS } from "../constant/httpStatus.js";
 import { HttpError } from "../middleware/error.js";
+import { formatJoiError } from "./formatJoiError.js";
 
 export function validateBody(schema) {
   return (req, _res, next) => {

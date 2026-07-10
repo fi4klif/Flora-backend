@@ -15,7 +15,7 @@ async function removeStoredImages(bouquet) {
     return;
   }
 
-  const urls = [bouquet.img1x, bouquet.img2x].filter((url) => isCloudinaryUrl(url));
+  const urls = [bouquet.image].filter((url) => isCloudinaryUrl(url));
   await deleteImagesByUrls(urls);
 }
 

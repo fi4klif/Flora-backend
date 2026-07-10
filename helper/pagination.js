@@ -1,22 +1,33 @@
-export function buildPaginatedResponse(items, { page, perPage }) {
-  const totalItems = items.length;
-  const totalPages = Math.max(1, Math.ceil(totalItems / perPage) || 1);
-  const safePage = Math.min(Math.max(page, 1), totalPages);
-  const start = (safePage - 1) * perPage;
-  const data = items.slice(start, start + perPage);
+import prisma from "./prisma.js";
+
+/**
+ * @param {Object} prismaModel
+ * @param {Object} options
+ * @param {Function} [serializeFn]
+ */
+export async function genericFindAndCountAll(prismaModel, options = {}, serializeFn = null) {
+  const { limit, offset, order, where, include } = options;
+  const take = limit !== undefined ? Number(limit) : undefined;
+  const skip = offset !== undefined ? Number(offset) : undefined;
+  let orderBy = undefined;
+  if (order && Array.isArray(order) && order[0]) {
+    const [sortBy, sortOrder] = order[0];
+    orderBy = { [sortBy]: sortOrder };
+  }
+  const [rows, count] = await prisma.$transaction([
+    prismaModel.findMany({
+      where,
+      skip,
+      take,
+      orderBy,
+      include,
+    }),
+    prismaModel.count({ where }),
+  ]);
+  const serializedRows = serializeFn ? rows.map(serializeFn) : rows;
 
   return {
-    data: data.map((item) => ({
-      ...item,
-      id: String(item.id),
-    })),
-    meta: {
-      first: 1,
-      prev: safePage > 1 ? safePage - 1 : null,
-      next: safePage < totalPages ? safePage + 1 : null,
-      last: totalPages,
-      pages: totalPages,
-      items: totalItems,
-    },
+    rows: serializedRows,
+    count,
   };
 }

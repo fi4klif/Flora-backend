@@ -1,5 +1,6 @@
 export const orders = [
   {
+    id: 1,
     name: "John Smith",
     phone: "+15550102030",
     address: "123 Maple Street, New York",
@@ -7,6 +8,7 @@ export const orders = [
     productIndex: 0,
   },
   {
+    id: 2,
     name: "Alice Johnson",
     phone: "+15550987654",
     address: "456 Oak Avenue, Apt 4B, Chicago",
@@ -14,6 +16,7 @@ export const orders = [
     productIndex: 1,
   },
   {
+    id: 3,
     name: "Robert Brown",
     phone: "+15550456789",
     address: "789 Pine Road, Seattle",

@@ -18,7 +18,7 @@ export const updateFeedbackSchema = Joi.object({
 
 export const getFeedbackQuerySchema = Joi.object({
   page: Joi.number().integer().min(1).default(1),
-  perPage: Joi.number().integer().min(1).default(3),
+  perPage: Joi.number().integer().min(1).default(9),
   sortBy: Joi.string().valid("rating", "location", "createdAt").default("createdAt"),
   sortOrder: Joi.string().valid("asc", "desc").default("asc"),
 })

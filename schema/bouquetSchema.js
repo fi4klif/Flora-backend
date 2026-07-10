@@ -36,7 +36,7 @@ export const getBestsellers = async (req, res, next) => {
       meta: {
         total: result.count,
         page: Number(page) || 1,
-        perPage: Number(perPage) || 8,
+        perPage: Number(perPage) || 9,
       },
     });
   } catch (error) {
